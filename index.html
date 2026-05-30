@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulario de Contacto</title>
+
+  <!--
+    BUENAS PRÁCTICAS APLICADAS:
+    1. Código modular y limpio: CSS separado en sección <style> organizada con comentarios
+    2. Nombres semánticos: clases como .formulario-contacto, .campo-grupo, #nombre, #email
+    3. Validación de formulario: required, type="email", minlength, y validación JS
+    4. Accesibilidad WCAG: label con for, aria-describedby, aria-invalid, roles
+  -->
+
+  <style>
+    /* ===== RESET Y BASE ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9;
+      color: #2d2d2d;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* ===== TARJETA PRINCIPAL ===== */
+    .tarjeta-formulario {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.10);
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* ===== ENCABEZADO ===== */
+    .formulario-titulo {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .formulario-subtitulo {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 32px;
+    }
+
+    /* ===== CAMPO DE FORMULARIO ===== */
+    .campo-grupo {
+      margin-bottom: 20px;
+    }
+
+    /* Buena práctica: label vinculado con for al id del input */
+    .campo-grupo label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    /* Buena práctica: nombres semánticos en los selectores */
+    .campo-grupo input,
+    .campo-grupo textarea,
+    .campo-grupo select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #dde1e7;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #2d2d2d;
+      background: #fafbfc;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    /* Buena práctica: indicador visual de foco (accesibilidad WCAG) */
+    .campo-grupo input:focus,
+    .campo-grupo textarea:focus,
+    .campo-grupo select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      background: #fff;
+    }
+
+    /* Estado de error */
+    .campo-grupo input[aria-invalid="true"],
+    .campo-grupo textarea[aria-invalid="true"] {
+      border-color: #e53e3e;
+    }
+
+    .campo-grupo input[aria-invalid="true"]:focus,
+    .campo-grupo textarea[aria-invalid="true"]:focus {
+      box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15);
+    }
+
+    .campo-grupo textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    /* Buena práctica: mensaje de error accesible con aria-describedby */
+    .mensaje-error {
+      display: none;
+      font-size: 12px;
+      color: #e53e3e;
+      margin-top: 5px;
+    }
+
+    .mensaje-error.visible {
+      display: block;
+    }
+
+    /* ===== BOTÓN ENVIAR ===== */
+    .boton-enviar {
+      width: 100%;
+      padding: 13px;
+      background-color: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .boton-enviar:hover {
+      background-color: #4338ca;
+    }
+
+    .boton-enviar:active {
+      transform: scale(0.98);
+    }
+
+    /* Buena práctica: foco visible en botón (accesibilidad WCAG) */
+    .boton-enviar:focus-visible {
+      outline: 3px solid #a5b4fc;
+      outline-offset: 2px;
+    }
+
+    /* ===== MENSAJE DE ÉXITO ===== */
+    .alerta-exito {
+      display: none;
+      background-color: #f0fdf4;
+      border: 1.5px solid #22c55e;
+      color: #15803d;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .alerta-exito.visible {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Buena práctica: elemento semántico <main> con role -->
+  <main role="main">
+    <div class="tarjeta-formulario">
+
+      <h1 class="formulario-titulo">Contáctanos</h1>
+      <p class="formulario-subtitulo">Completa el formulario y te respondemos pronto.</p>
+
+      <!--
+        Buena práctica: novalidate para manejar validación con JS personalizado
+        y mostrar mensajes en español claros al usuario
+      -->
+      <form id="formulario-contacto" novalidate aria-label="Formulario de contacto">
+
+        <!-- Campo: Nombre -->
+        <div class="campo-grupo">
+          <label for="nombre">Nombre completo</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            placeholder="Ej. Ana García"
+            required
+            minlength="3"
+            autocomplete="name"
+            aria-describedby="error-nombre"
+          />
+          <!-- Buena práctica: mensaje de error vinculado con aria-describedby -->
+          <span id="error-nombre" class="mensaje-error" role="alert">
+            Por favor ingresa tu nombre (mínimo 3 caracteres).
+          </span>
+        </div>
+
+        <!-- Campo: Correo -->
+        <div class="campo-grupo">
+          <label for="email">Correo electrónico</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Ej. ana@correo.com"
+            required
+            autocomplete="email"
+            aria-describedby="error-email"
+          />
+          <span id="error-email" class="mensaje-error" role="alert">
+            Por favor ingresa un correo electrónico válido.
+          </span>
+        </div>
+
+        <!-- Campo: Asunto -->
+        <div class="campo-grupo">
+          <label for="asunto">Asunto</label>
+          <select id="asunto" name="asunto" aria-label="Selecciona el asunto del mensaje">
+            <option value="">-- Selecciona un asunto --</option>
+            <option value="consulta">Consulta general</option>
+            <option value="soporte">Soporte técnico</option>
+            <option value="ventas">Ventas</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+
+        <!-- Campo: Mensaje -->
+        <div class="campo-grupo">
+          <label for="mensaje">Mensaje</label>
+          <textarea
+            id="mensaje"
+            name="mensaje"
+            placeholder="Escribe tu mensaje aquí..."
+            required
+            minlength="10"
+            aria-describedby="error-mensaje"
+          ></textarea>
+          <span id="error-mensaje" class="mensaje-error" role="alert">
+            Por favor escribe un mensaje (mínimo 10 caracteres).
+          </span>
+        </div>
+
+        <button type="submit" class="boton-enviar">Enviar mensaje</button>
+
+      </form>
+
+      <!-- Confirmación accesible -->
+      <div
+        id="alerta-exito"
+        class="alerta-exito"
+        role="status"
+        aria-live="polite"
+      >
+        ✅ ¡Mensaje enviado con éxito! Nos pondremos en contacto pronto.
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /*
+      BUENA PRÁCTICA 3: Validación de formulario en JavaScript
+      - Validamos cada campo antes de "enviar"
+      - Mostramos mensajes de error claros en español
+      - Usamos aria-invalid para indicar errores a lectores de pantalla
+    */
+
+    const formulario = document.getElementById('formulario-contacto');
+    const alertaExito = document.getElementById('alerta-exito');
+
+    // Función reutilizable para validar un campo (código modular)
+    function validarCampo(campoId, errorId, condicion) {
+      const campo = document.getElementById(campoId);
+      const error = document.getElementById(errorId);
+
+      if (!condicion(campo.value)) {
+        campo.setAttribute('aria-invalid', 'true');
+        error.classList.add('visible');
+        return false;
+      } else {
+        campo.setAttribute('aria-invalid', 'false');
+        error.classList.remove('visible');
+        return true;
+      }
+    }
+
+    // Al enviar el formulario
+    formulario.addEventListener('submit', function (evento) {
+      evento.preventDefault(); // Evitar recarga de página
+
+      // Validar cada campo con nombres semánticos
+      const nombreValido = validarCampo(
+        'nombre', 'error-nombre',
+        valor => valor.trim().length >= 3
+      );
+
+      const emailValido = validarCampo(
+        'email', 'error-email',
+        valor => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)
+      );
+
+      const mensajeValido = validarCampo(
+        'mensaje', 'error-mensaje',
+        valor => valor.trim().length >= 10
+      );
+
+      // Si todo es válido, mostrar confirmación
+      if (nombreValido && emailValido && mensajeValido) {
+        alertaExito.classList.add('visible');
+        formulario.reset();
+        // Hacer scroll al mensaje de éxito (accesibilidad)
+        alertaExito.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+
+    // Limpiar error al escribir (mejor UX)
+    ['nombre', 'email', 'mensaje'].forEach(function(id) {
+      document.getElementById(id).addEventListener('input', function() {
+        this.setAttribute('aria-invalid', 'false');
+        document.getElementById('error-' + id).classList.remove('visible');
+        alertaExito.classList.remove('visible');
+      });
+    });
+  </script>
+
+</body>
